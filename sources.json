@@ -1,0 +1,12 @@
+{
+  "sources": [
+    {
+      "name": "Example official AI source",
+      "feed_url": "https://example.com/feed.xml",
+      "category": "Model releases",
+      "enabled": false,
+      "terms_reviewed": false,
+      "notes": "Replace with a real publisher feed only after checking its terms for automated access, storage, and your intended use."
+    }
+  ]
+}

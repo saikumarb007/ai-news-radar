@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""Collect permitted RSS/Atom item metadata into an unpublished editorial queue.
-
-No article body, image, or publisher description is copied. A human writes/edits
-an original summary and approves each item before it is moved into the public feed.
-"""
+"""Collect permitted RSS/Atom metadata, deduplicate, and generate AI summaries."""
 from __future__ import annotations
 import json
+import os
 import re
+import time
 import urllib.request
 import urllib.error
 import xml.etree.ElementTree as ET
@@ -17,15 +15,19 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES_FILE = ROOT / "sources.json"
 DRAFTS_FILE = ROOT / "data" / "pending" / "drafts.json"
-ALLOWED_CATEGORIES = {
+ALLOWED_CATEGORIES = [
     "Model releases", "AI research", "Business use cases", "Incidents", "Regulation"
-}
+]
 
 
 def clean(value: str, limit: int = 500) -> str:
     value = re.sub(r"<[^>]+>", " ", value or "")
     value = re.sub(r"\s+", " ", value).strip()
     return value[:limit]
+
+
+def normalize_title(title: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", title.lower())
 
 
 def local_name(tag: str) -> str:
@@ -43,7 +45,7 @@ def parse_feed(xml_bytes: bytes) -> list[dict]:
     root = ET.fromstring(xml_bytes)
     items = [n for n in root.iter() if local_name(n.tag) in ("item", "entry")]
     parsed = []
-    for item in items[:30]:
+    for item in items[:25]:
         title = child_text(item, ("title",))
         link = child_text(item, ("link",))
         if not link:
@@ -56,9 +58,50 @@ def parse_feed(xml_bytes: bytes) -> list[dict]:
                         break
         guid = child_text(item, ("guid", "id")) or link
         published = child_text(item, ("pubdate", "published", "updated", "date"))
+        desc = child_text(item, ("description", "summary", "content"))
         if title and link:
-            parsed.append({"title": clean(title, 240), "url": link.strip(), "guid": clean(guid, 500), "published_raw": clean(published, 100)})
+            parsed.append({
+                "title": clean(title, 240),
+                "url": link.strip(),
+                "guid": clean(guid, 500),
+                "published_raw": clean(published, 100),
+                "raw_desc": clean(desc, 600),
+            })
     return parsed
+
+
+def summarize_and_classify(title: str, raw_desc: str, default_cat: str, api_key: str) -> tuple[str, str]:
+    if not api_key:
+        return "", default_cat
+
+    prompt = (
+        "You are an AI news editor. Based only on the headline and snippet below, return valid JSON with two keys:\n"
+        '1. "summary": A crisp, neutral 1-to-2 sentence summary in original wording (max 220 characters). Do not copy verbatim.\n'
+        f'2. "category": Choose the single best match from {json.dumps(ALLOWED_CATEGORIES)}.\n\n'
+        f"Headline: {title}\n"
+        f"Snippet: {raw_desc or 'No snippet provided.'}"
+    )
+
+    url = f"https://googleapis.com{api_key}"
+    body = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2}
+    }).encode("utf-8")
+
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        text = data["candidates"][0]["content"]["parts"][0]["text"]
+        parsed = json.loads(text)
+        summary = clean(parsed.get("summary", ""), 260)
+        cat = parsed.get("category", default_cat)
+        if cat not in ALLOWED_CATEGORIES:
+            cat = default_cat
+        return summary, cat
+    except Exception as exc:
+        print(f"AI SUMMARY SKIP ({title[:40]}): {exc}")
+        return "", default_cat
 
 
 def load_json(path: Path, default):
@@ -68,23 +111,29 @@ def load_json(path: Path, default):
 
 
 def main() -> None:
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     config = load_json(SOURCES_FILE, {"sources": []})
     drafts = load_json(DRAFTS_FILE, [])
-    known = {d.get("url") for d in drafts} | {d.get("guid") for d in drafts}
+
+    known_urls = {d.get("url") for d in drafts} | {d.get("guid") for d in drafts}
+    known_titles = {normalize_title(d.get("title", "")) for d in drafts if d.get("title")}
+
     added = []
+    ai_calls = 0
+
     for source in config.get("sources", []):
         if not source.get("enabled") or not source.get("terms_reviewed"):
             continue
-        category = source.get("category")
-        if category not in ALLOWED_CATEGORIES:
-            print(f"SKIP invalid category: {source.get('name', 'unnamed')}")
-            continue
+        default_cat = source.get("category", "AI research")
+        if default_cat not in ALLOWED_CATEGORIES:
+            default_cat = "AI research"
+
         feed_url = source.get("feed_url", "")
         parsed_url = urlparse(feed_url)
         if parsed_url.scheme != "https" or not parsed_url.netloc:
-            print(f"SKIP non-HTTPS/invalid feed URL: {feed_url}")
             continue
-        request = urllib.request.Request(feed_url, headers={"User-Agent": "AI-News-Radar/0.1 (+public link aggregator)"})
+
+        request = urllib.request.Request(feed_url, headers={"User-Agent": "AI-News-Radar/0.2"})
         try:
             with urllib.request.urlopen(request, timeout=20) as response:
                 payload = response.read(2_000_000)
@@ -92,32 +141,46 @@ def main() -> None:
         except (urllib.error.URLError, TimeoutError, ET.ParseError, ValueError) as exc:
             print(f"FEED ERROR {source.get('name', feed_url)}: {exc}")
             continue
+
         for entry in entries:
-            if entry["url"] in known or entry["guid"] in known:
+            norm_t = normalize_title(entry["title"])
+            if entry["url"] in known_urls or entry["guid"] in known_urls or norm_t in known_titles:
                 continue
             article_host = urlparse(entry["url"]).netloc.lower()
             if not article_host or urlparse(entry["url"]).scheme != "https":
                 continue
+
+            summary, final_cat = "", default_cat
+            if api_key and ai_calls < 15:
+                summary, final_cat = summarize_and_classify(
+                    entry["title"], entry["raw_desc"], default_cat, api_key
+                )
+                ai_calls += 1
+                time.sleep(2)  # Respect free-tier rate limits
+
             draft = {
                 "id": entry["url"],
-                "category": category,
+                "category": final_cat,
                 "title": entry["title"],
-                "summary": "",
+                "summary": summary,
                 "source": source.get("name", article_host),
                 "date": datetime.now(timezone.utc).date().isoformat(),
                 "published_raw": entry["published_raw"],
                 "url": entry["url"],
                 "status": "needs_review",
-                "editorial_note": "Verify the report, write an original summary, and approve before publishing."
+                "editorial_note": "Verify summary and approve."
             }
             added.append(draft)
-            known.add(entry["url"])
-            known.add(entry["guid"])
+            known_urls.add(entry["url"])
+            known_urls.add(entry["guid"])
+            known_titles.add(norm_t)
+
     if added:
         drafts = added + drafts
         DRAFTS_FILE.parent.mkdir(parents=True, exist_ok=True)
         DRAFTS_FILE.write_text(json.dumps(drafts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Added {len(added)} new draft item(s). Public feed was not changed.")
+    print(f"Added {len(added)} new draft item(s) ({ai_calls} summarized via AI).")
+
 
 if __name__ == "__main__":
     main()

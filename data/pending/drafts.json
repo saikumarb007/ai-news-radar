@@ -1,9 +1,9 @@
 [
   {
     "id": "https://openai.com/index/animating-worlds",
-    "category": "Model releases",
+    "category": "AI research",
     "title": "Animating worlds",
-    "summary": "",
+    "summary": "The piece titled 'Animating worlds' addresses developments in digital animation and virtual environment creation.",
     "source": "OpenAI News",
     "date": "2027-01-01",
     "published_raw": "Wed, 23 Dec 2026 00:00:00 GMT",
@@ -49,9 +49,9 @@
   },
   {
     "id": "https://openai.com/index/opening-an-openai-office-in-canada",
-    "category": "Model releases",
+    "category": "Business use cases",
     "title": "Opening an OpenAI Office in Canada",
-    "summary": "",
+    "summary": "OpenAI is expanding its global footprint by opening a new corporate office in Canada.",
     "source": "OpenAI News",
     "date": "2027-01-01",
     "published_raw": "Tue, 22 Dec 2026 00:00:00 GMT",
@@ -85,9 +85,9 @@
   },
   {
     "id": "https://openai.com/index/next-generation-game-development",
-    "category": "Model releases",
+    "category": "Business use cases",
     "title": "The next generation of game development",
-    "summary": "",
+    "summary": "An exploration into how upcoming innovations and techniques are defining the future landscape of the video game industry.",
     "source": "OpenAI News",
     "date": "2027-01-01",
     "published_raw": "Mon, 21 Dec 2026 05:44:00 GMT",
@@ -265,9 +265,9 @@
   },
   {
     "id": "https://openai.com/index/dynamic-weird-machine-programming",
-    "category": "Model releases",
+    "category": "AI research",
     "title": "Dynamic Weird Machine Programming",
-    "summary": "",
+    "summary": "This topic introduces dynamic weird machine programming, focusing on unconventional execution mechanisms and security research in computing.",
     "source": "OpenAI News",
     "date": "2027-01-01",
     "published_raw": "Tue, 15 Dec 2026 18:00:00 GMT",

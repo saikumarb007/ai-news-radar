@@ -156,7 +156,7 @@ def main() -> None:
                     entry["title"], entry["raw_desc"], default_cat, api_key
                 )
                 ai_calls += 1
-                time.sleep(2)  # Respect free-tier rate limits
+                time.sleep(4)  # Respect free-tier RPM limits
 
             draft = {
                 "id": entry["url"],
@@ -175,11 +175,26 @@ def main() -> None:
             known_urls.add(entry["guid"])
             known_titles.add(norm_t)
 
-    if added:
+    # Backfill existing items that have empty summaries
+    backfilled = 0
+    if api_key and ai_calls < 15:
+        for item in drafts:
+            if not item.get("summary") and ai_calls < 15:
+                summary, final_cat = summarize_and_classify(
+                    item.get("title", ""), "", item.get("category", "AI research"), api_key
+                )
+                if summary:
+                    item["summary"] = summary
+                    item["category"] = final_cat
+                    backfilled += 1
+                ai_calls += 1
+                time.sleep(4)
+
+    if added or backfilled:
         drafts = added + drafts
         DRAFTS_FILE.parent.mkdir(parents=True, exist_ok=True)
         DRAFTS_FILE.write_text(json.dumps(drafts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Added {len(added)} new draft item(s) ({ai_calls} summarized via AI).")
+    print(f"Added {len(added)} new item(s), backfilled {backfilled} item(s) ({ai_calls} AI calls).")
 
 
 if __name__ == "__main__":

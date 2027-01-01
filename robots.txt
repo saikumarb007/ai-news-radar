@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://saikumarb007.github.io/ai-news-radar/sitemap.xml
+Sitemap: https://aiupdatesradar.com/sitemap.xml

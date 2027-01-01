@@ -82,7 +82,7 @@ def summarize_and_classify(title: str, raw_desc: str, default_cat: str, api_key:
         f"Snippet: {raw_desc or 'No snippet provided.'}"
     )
 
-       host = "generativelanguage" + ".googleapis.com"
+    host = "generativelanguage" + ".googleapis.com"
     url = f"https://{host}/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
 
     body = json.dumps({

@@ -1,12 +1,36 @@
 {
   "sources": [
     {
-      "name": "Example official AI source",
-      "feed_url": "https://example.com/feed.xml",
+      "name": "OpenAI News",
+      "feed_url": "https://openai.com/news/rss.xml",
       "category": "Model releases",
-      "enabled": false,
-      "terms_reviewed": false,
-      "notes": "Replace with a real publisher feed only after checking its terms for automated access, storage, and your intended use."
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Official OpenAI news RSS feed."
+    },
+    {
+      "name": "Google DeepMind Blog",
+      "feed_url": "https://deepmind.google/blog/rss.xml",
+      "category": "AI research",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Official Google DeepMind research blog RSS."
+    },
+    {
+      "name": "Hugging Face Blog",
+      "feed_url": "https://huggingface.co/blog/feed.xml",
+      "category": "Model releases",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Official Hugging Face engineering and model releases feed."
+    },
+    {
+      "name": "Google AI Blog",
+      "feed_url": "https://blog.google/innovation-and-ai/technology/ai/rss/",
+      "category": "Business use cases",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Official Google AI product and business updates."
     }
   ]
 }

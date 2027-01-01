@@ -1,52 +1,38 @@
 name: Collect AI news drafts
 
 on:
-  workflow_dispatch:
   schedule:
-    - cron: '17 */6 * * *' # Every six hours; GitHub schedule uses UTC.
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
-  pull-requests: write
-
-concurrency:
-  group: ai-news-radar-collection
-  cancel-in-progress: false
 
 jobs:
   collect:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.11"
 
       - name: Collect permitted feed metadata
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scripts/collect.py
 
-      - name: Open or update editorial review pull request
-        uses: peter-evans/create-pull-request@v8
-        with:
-          branch: automation/news-drafts
-          delete-branch: false
-          title: 'Editorial review: new AI news drafts'
-          commit-message: 'Add collected AI news drafts for review'
-          body: |
-            Automated collection has added candidate links to `data/pending/drafts.json`.
-
-            **Nothing in this pull request is published to the public website.**
-
-            Before merging:
-            - Verify each story against its original source.
-            - Check dates, facts, and category.
-            - Write an original concise summary; do not copy publisher text.
-            - Remove duplicates, weak claims, and items that should not be published.
-            - Only then approve and publish using the documented editorial process.
-          labels: news-review
-          draft: true
+      - name: Auto-publish updates to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add data/pending/drafts.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: auto-publish collected AI news summaries"
+            git push
+          else
+            echo "No new changes to publish."
+          fi

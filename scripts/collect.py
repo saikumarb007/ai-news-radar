@@ -21,7 +21,7 @@ ALLOWED_CATEGORIES = [
     "Model releases", "AI research", "Business use cases", "Incidents", "Regulation"
 ]
 AI_KEYWORDS = re.compile(
-    r"\b(ai|artificial intelligence|indiaai|meity|llm|deepfake|machine learning|generative|neural|model|agentic|algorithmic)\b",
+    r"\b(ai|artificial intelligence|indiaai|meity|llm|llms|genai|gpt|deepfake|deepfakes|machine learning|generative ai|language model|foundation model|frontier model|agentic|algorithmic)\b",
     re.IGNORECASE,
 )
 

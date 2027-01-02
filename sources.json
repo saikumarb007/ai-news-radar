@@ -34,3 +34,101 @@
     }
   ]
 }
+
+
+{
+  "sources": [
+    {
+      "name": "OpenAI News",
+      "feed_url": "https://openai.com/news/rss.xml",
+      "category": "Model releases",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Official OpenAI news RSS feed."
+    },
+    {
+      "name": "Google DeepMind Blog",
+      "feed_url": "https://deepmind.google/blog/rss.xml",
+      "category": "AI research",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Official Google DeepMind RSS feed."
+    },
+    {
+      "name": "Hugging Face Blog",
+      "feed_url": "https://huggingface.co/blog/feed.xml",
+      "category": "Model releases",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Official Hugging Face engineering and model releases feed."
+    },
+    {
+      "name": "Google AI Blog",
+      "feed_url": "https://blog.google/innovation-and-ai/technology/ai/rss/",
+      "category": "Business use cases",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Official Google AI product and business updates."
+    },
+    {
+      "name": "SFLC.in — India AI Policy",
+      "feed_url": "https://sflc.in/feed/",
+      "category": "Regulation",
+      "must_match_ai": true,
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Software Freedom Law Center India coverage of MeitY AI governance, DPIIT copyright, and TRAI AI rules."
+    },
+    {
+      "name": "Internet Freedom Foundation (India)",
+      "feed_url": "https://internetfreedom.in/rss/",
+      "category": "Regulation",
+      "must_match_ai": true,
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "CC-BY Indian digital rights and AI policy updates."
+    },
+    {
+      "name": "EU AI Act Tracker",
+      "feed_url": "https://artificialintelligenceact.eu/feed/",
+      "category": "Regulation",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "EU Artificial Intelligence Act implementation updates and compliance analyses."
+    },
+    {
+      "name": "US Federal Register — AI Rules",
+      "feed_url": "https://www.federalregister.gov/api/v1/documents.rss?conditions%5Bterm%5D=artificial+intelligence",
+      "category": "Regulation",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "US public-domain federal rules, executive orders, and regulatory notices on AI."
+    },
+    {
+      "name": "OWASP GenAI & Agentic Security",
+      "feed_url": "https://genai.owasp.org/feed/",
+      "category": "Incidents",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Open-source OWASP GenAI Security Project exploit roundups, LLM vulnerabilities, and agentic risk reports."
+    },
+    {
+      "name": "NIST Cybersecurity & AI Insights",
+      "feed_url": "https://www.nist.gov/blogs/cybersecurity-insights/rss.xml",
+      "category": "Incidents",
+      "must_match_ai": true,
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "US public-domain NIST blog on AI risk management, vulnerabilities, and security standards."
+    },
+    {
+      "name": "CISA Cybersecurity Advisories",
+      "feed_url": "https://www.cisa.gov/cybersecurity-advisories/all.xml",
+      "category": "Incidents",
+      "must_match_ai": true,
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Public-domain security incident and vulnerability alerts filtered for AI systems."
+    }
+  ]
+}

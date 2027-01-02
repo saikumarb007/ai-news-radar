@@ -8,6 +8,7 @@ import time
 import urllib.request
 import urllib.error
 import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -15,9 +16,14 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES_FILE = ROOT / "sources.json"
 DRAFTS_FILE = ROOT / "data" / "pending" / "drafts.json"
+META_FILE = ROOT / "data" / "meta.json"
 ALLOWED_CATEGORIES = [
     "Model releases", "AI research", "Business use cases", "Incidents", "Regulation"
 ]
+AI_KEYWORDS = re.compile(
+    r"\b(ai|artificial intelligence|indiaai|meity|llm|deepfake|machine learning|generative|neural|model|agentic|algorithmic)\b",
+    re.IGNORECASE,
+)
 
 
 def clean(value: str, limit: int = 500) -> str:
@@ -41,6 +47,23 @@ def child_text(node: ET.Element, names: tuple[str, ...]) -> str:
     return ""
 
 
+def parse_pub_date(raw: str) -> str:
+    if not raw:
+        return datetime.now(timezone.utc).date().isoformat()
+    try:
+        return parsedate_to_datetime(raw).date().isoformat()
+    except Exception:
+        pass
+    try:
+        return datetime.fromisoformat(raw.replace("Z", "+00:00")).date().isoformat()
+    except Exception:
+        pass
+    match = re.search(r"(\d{4}-\d{2}-\d{2})", raw)
+    if match:
+        return match.group(1)
+    return datetime.now(timezone.utc).date().isoformat()
+
+
 def parse_feed(xml_bytes: bytes) -> list[dict]:
     root = ET.fromstring(xml_bytes)
     items = [n for n in root.iter() if local_name(n.tag) in ("item", "entry")]
@@ -57,6 +80,8 @@ def parse_feed(xml_bytes: bytes) -> list[dict]:
                         link = href
                         break
         guid = child_text(item, ("guid", "id")) or link
+        if not link and guid.startswith("https://"):
+            link = guid
         published = child_text(item, ("pubdate", "published", "updated", "date"))
         desc = child_text(item, ("description", "summary", "content"))
         if title and link:
@@ -83,7 +108,8 @@ def summarize_and_classify(title: str, raw_desc: str, default_cat: str, api_key:
     )
 
     host = "generativelanguage" + ".googleapis.com"
-    url = f"https://{host}/v1beta/models/gemini-3.5-flash:generateContent?key={api_key}"
+    path = "/v1beta/models/" + "gemini-3.5-flash" + ":generateContent"
+    url = f"https://{host}{path}?key={api_key}"
 
     body = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
@@ -135,7 +161,10 @@ def main() -> None:
         if parsed_url.scheme != "https" or not parsed_url.netloc:
             continue
 
-        request = urllib.request.Request(feed_url, headers={"User-Agent": "AI-News-Radar/0.2"})
+        request = urllib.request.Request(
+            feed_url,
+            headers={"User-Agent": "Mozilla/5.0 (compatible; AIUpdatesRadar/1.0)"},
+        )
         try:
             with urllib.request.urlopen(request, timeout=20) as response:
                 payload = response.read(2_000_000)
@@ -145,6 +174,11 @@ def main() -> None:
             continue
 
         for entry in entries:
+            if source.get("must_match_ai"):
+                haystack = f"{entry['title']} {entry.get('raw_desc', '')}"
+                if not AI_KEYWORDS.search(haystack):
+                    continue
+
             norm_t = normalize_title(entry["title"])
             if entry["url"] in known_urls or entry["guid"] in known_urls or norm_t in known_titles:
                 continue
@@ -158,7 +192,7 @@ def main() -> None:
                     entry["title"], entry["raw_desc"], default_cat, api_key
                 )
                 ai_calls += 1
-                time.sleep(4)  # Respect free-tier RPM limits
+                time.sleep(4)
 
             draft = {
                 "id": entry["url"],
@@ -166,7 +200,8 @@ def main() -> None:
                 "title": entry["title"],
                 "summary": summary,
                 "source": source.get("name", article_host),
-                "date": datetime.now(timezone.utc).date().isoformat(),
+                "date": parse_pub_date(entry["published_raw"]),
+                "fetched_at": datetime.now(timezone.utc).isoformat(),
                 "published_raw": entry["published_raw"],
                 "url": entry["url"],
                 "status": "needs_review",
@@ -192,11 +227,30 @@ def main() -> None:
                 ai_calls += 1
                 time.sleep(4)
 
-    if added or backfilled:
+    # Fix existing items so they use their real RSS published_raw date
+    dates_fixed = 0
+    for item in drafts:
+        real_date = parse_pub_date(item.get("published_raw", ""))
+        if item.get("published_raw") and item.get("date") != real_date:
+            item["date"] = real_date
+            dates_fixed += 1
+
+    # Always write the latest fetch timestamp for the homepage badge
+    META_FILE.parent.mkdir(parents=True, exist_ok=True)
+    META_FILE.write_text(
+        json.dumps({"last_fetched": datetime.now(timezone.utc).isoformat()}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    if added or backfilled or dates_fixed:
         drafts = added + drafts
         DRAFTS_FILE.parent.mkdir(parents=True, exist_ok=True)
         DRAFTS_FILE.write_text(json.dumps(drafts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Added {len(added)} new item(s), backfilled {backfilled} item(s) ({ai_calls} AI calls).")
+
+    print(
+        f"Added {len(added)} new item(s), backfilled {backfilled} summary/summaries, "
+        f"fixed {dates_fixed} date(s) ({ai_calls} AI calls)."
+    )
 
 
 if __name__ == "__main__":

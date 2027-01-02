@@ -227,13 +227,24 @@ def main() -> None:
                 ai_calls += 1
                 time.sleep(4)
 
-    # Fix existing items so they use their real RSS published_raw date
+       # Fix existing items so they use their real RSS published_raw date
     dates_fixed = 0
     for item in drafts:
         real_date = parse_pub_date(item.get("published_raw", ""))
         if item.get("published_raw") and item.get("date") != real_date:
             item["date"] = real_date
             dates_fixed += 1
+
+    # Remove noisy general regulations that don't mention AI in their title
+    before_count = len(drafts)
+    drafts = [
+        d for d in drafts
+        if not (
+            d.get("source", "").startswith("US Federal Register")
+            and not AI_KEYWORDS.search(d.get("title", ""))
+        )
+    ]
+    purged = before_count - len(drafts)
 
     # Always write the latest fetch timestamp for the homepage badge
     META_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -242,7 +253,7 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    if added or backfilled or dates_fixed:
+    if added or backfilled or dates_fixed or purged:
         drafts = added + drafts
         DRAFTS_FILE.parent.mkdir(parents=True, exist_ok=True)
         DRAFTS_FILE.write_text(json.dumps(drafts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

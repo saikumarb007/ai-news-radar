@@ -14,44 +14,6 @@
       "category": "AI research",
       "enabled": true,
       "terms_reviewed": true,
-      "notes": "Official Google DeepMind research blog RSS."
-    },
-    {
-      "name": "Hugging Face Blog",
-      "feed_url": "https://huggingface.co/blog/feed.xml",
-      "category": "Model releases",
-      "enabled": true,
-      "terms_reviewed": true,
-      "notes": "Official Hugging Face engineering and model releases feed."
-    },
-    {
-      "name": "Google AI Blog",
-      "feed_url": "https://blog.google/innovation-and-ai/technology/ai/rss/",
-      "category": "Business use cases",
-      "enabled": true,
-      "terms_reviewed": true,
-      "notes": "Official Google AI product and business updates."
-    }
-  ]
-}
-
-
-{
-  "sources": [
-    {
-      "name": "OpenAI News",
-      "feed_url": "https://openai.com/news/rss.xml",
-      "category": "Model releases",
-      "enabled": true,
-      "terms_reviewed": true,
-      "notes": "Official OpenAI news RSS feed."
-    },
-    {
-      "name": "Google DeepMind Blog",
-      "feed_url": "https://deepmind.google/blog/rss.xml",
-      "category": "AI research",
-      "enabled": true,
-      "terms_reviewed": true,
       "notes": "Official Google DeepMind RSS feed."
     },
     {

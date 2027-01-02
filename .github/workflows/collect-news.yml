@@ -29,7 +29,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@https://github.com"
-          git add data/pending/drafts.json
+          git add data/
           if ! git diff --cached --quiet; then
             git commit -m "chore: auto-publish collected AI news summaries"
             git push

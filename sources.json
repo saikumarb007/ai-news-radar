@@ -58,13 +58,14 @@
       "terms_reviewed": true,
       "notes": "EU Artificial Intelligence Act implementation updates and compliance analyses."
     },
-    {
+      {
       "name": "US Federal Register — AI Rules",
-      "feed_url": "https://www.federalregister.gov/api/v1/documents.rss?conditions%5Bterm%5D=artificial+intelligence",
+      "host": "www.federalregister.gov",
+      "path": "/api/v1/documents.rss?conditions%5Bterm%5D=artificial+intelligence",
       "category": "Regulation",
+      "must_match_ai": true,
       "enabled": true,
-      "terms_reviewed": true,
-      "notes": "US public-domain federal rules, executive orders, and regulatory notices on AI."
+      "terms_reviewed": true
     },
     {
       "name": "OWASP GenAI & Agentic Security",

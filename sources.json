@@ -9,6 +9,22 @@
       "notes": "Official OpenAI news RSS feed."
     },
     {
+      "name": "Anthropic News",
+      "feed_url": "raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/anthropic-news.xml",
+      "category": "Model releases",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Alan Turing Institute open RSS mirror for official Anthropic product and model announcements."
+    },
+    {
+      "name": "Anthropic Research",
+      "feed_url": "raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/anthropic-research.xml",
+      "category": "AI research",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Alan Turing Institute open RSS mirror for Anthropic alignment and interpretability papers."
+    },
+    {
       "name": "Google DeepMind Blog",
       "feed_url": "https://deepmind.google/blog/rss.xml",
       "category": "AI research",
@@ -31,6 +47,80 @@
       "enabled": true,
       "terms_reviewed": true,
       "notes": "Official Google AI product and business updates."
+    },
+    {
+      "name": "Mistral AI News",
+      "feed_url": "raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/mistral-news.xml",
+      "category": "Model releases",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Alan Turing Institute open RSS mirror for Mistral AI model launches and platform updates."
+    },
+    {
+      "name": "Cohere Blog",
+      "feed_url": "raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/cohere-blog.xml",
+      "category": "Model releases",
+      "enabled": true,
+      "terms_reviewed": true,
+       "notes": "Alan Turing Institute open RSS mirror for Cohere enterprise LLM announcements."
+    },
+    {
+      "name": "Allen Institute for AI (Ai2)",
+      "feed_url": "raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/main/feeds/allenai-news.xml",
+      "category": "AI research",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Alan Turing Institute open RSS mirror for Ai2 open research models and datasets."
+    },
+    {
+      "name": "Ollama Blog",
+      "feed_url": "raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_ollama.xml",
+      "category": "Model releases",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Community RSS mirror tracking official Ollama local model support and tool releases."
+    },
+    {
+      "name": "Microsoft Research Blog",
+      "feed_url": "www.microsoft.com/en-us/research/feed/",
+      "category": "AI research",
+      "must_match_ai": true,
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Official Microsoft Research feed filtered specifically for AI and machine learning papers."
+    },
+    {
+      "name": "Microsoft AI News",
+      "feed_url": "news.microsoft.com/source/topics/ai/feed/",
+      "category": "Business use cases",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Official Microsoft AI newsroom feed covering enterprise AI rollouts and Copilot updates."
+    },
+    {
+      "name": "Google AI Blog",
+      "feed_url": "blog.google/innovation-and-ai/technology/ai/rss/",
+      "category": "Business use cases",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Official Google AI product announcements and business application updates."
+    },
+    {
+      "name": "NVIDIA Blog",
+      "feed_url": "https://nvidia.com/feed/",
+      "category": "Business use cases",
+      "must_match_ai": true,
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Official NVIDIA blog feed filtered for enterprise AI infrastructure and generative AI use cases."
+    },
+    {
+      "name": "AWS Machine Learning Blog",
+      "feed_url": "aws.amazon.com/blogs/machine-learning/feed/",
+      "category": "Business use cases",
+      "enabled": true,
+      "terms_reviewed": true,
+      "notes": "Official Amazon Web Services blog covering production ML and Bedrock deployments."
     },
     {
       "name": "SFLC.in — India AI Policy",

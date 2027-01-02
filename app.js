@@ -4,6 +4,7 @@ const PAGE_SIZE = 12;
 let active = 'All';
 let visibleCount = PAGE_SIZE;
 let allStories = Array.isArray(STORIES) ? [...STORIES] : [];
+let lastFetchedText = '';
 
 const tabs = document.getElementById('tabs');
 const feed = document.getElementById('feed');
@@ -26,6 +27,30 @@ function link(url, label) {
     a.rel = 'noopener noreferrer';
   } catch {}
   return a;
+}
+
+function parseTimestamp(item) {
+  if (item.published_raw) {
+    const t = Date.parse(item.published_raw);
+    if (!Number.isNaN(t)) return t;
+  }
+  if (item.date) {
+    const t = Date.parse(item.date);
+    if (!Number.isNaN(t)) return t;
+  }
+  return 0;
+}
+
+function formatPubDate(item) {
+  const ts = parseTimestamp(item);
+  if (ts > 0) {
+    return new Date(ts).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  }
+  return item.date || '';
 }
 
 function card(category, title, summary, url, label) {
@@ -52,21 +77,32 @@ function render() {
 
   const q = search.value.trim().toLowerCase();
   const matches = x => (active === 'All' || x.category === active) && Object.values(x).join(' ').toLowerCase().includes(q);
-  const stories = allStories.filter(matches).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const stories = allStories.filter(matches).sort((a, b) => parseTimestamp(b) - parseTimestamp(a));
+
+  const heading = document.getElementById('heading');
+  heading.textContent = active === 'All' ? 'Latest updates' : active;
+
+  // Show "Latest fetch" timestamp badge right below or beside the heading
+  let fetchBadge = document.getElementById('last-fetch-badge');
+  if (!fetchBadge) {
+    fetchBadge = el('div', 'last-fetch-badge');
+    fetchBadge.id = 'last-fetch-badge';
+    fetchBadge.style.cssText = 'font-size:0.85rem;color:#64748b;margin-top:4px;';
+    heading.insertAdjacentElement('afterend', fetchBadge);
+  }
+  fetchBadge.textContent = lastFetchedText ? `Latest fetch: ${lastFetchedText}` : '';
 
   feed.replaceChildren();
-  document.getElementById('heading').textContent = active === 'All' ? 'Latest updates' : active;
-
   const shownStories = stories.slice(0, visibleCount);
   for (const s of shownStories) {
-    feed.append(card(s.category, s.title, [s.summary, s.source, s.date].filter(Boolean).join(' · '), s.url, 'Read original →'));
+    const displayDate = formatPubDate(s);
+    feed.append(card(s.category, s.title, [s.summary, s.source, displayDate].filter(Boolean).join(' · '), s.url, 'Read original →'));
   }
 
   if (!stories.length) {
     feed.append(el('div', 'empty', 'No published updates yet for this view. Explore the original sources below.'));
   }
 
-  // Manage Load More button right below the news grid and above "Explore original sources"
   let loadMoreWrap = document.getElementById('load-more-wrap');
   if (!loadMoreWrap) {
     loadMoreWrap = el('div', 'load-more-wrap');
@@ -100,13 +136,27 @@ function render() {
 
 async function loadDrafts() {
   try {
-    const res = await fetch('data/pending/drafts.json');
-    if (res.ok) {
-      const drafts = await res.json();
+    const [draftsRes, metaRes] = await Promise.all([
+      fetch('data/pending/drafts.json'),
+      fetch('data/meta.json').catch(() => null)
+    ]);
+
+    if (draftsRes && draftsRes.ok) {
+      const drafts = await draftsRes.json();
       if (Array.isArray(drafts)) {
         const existingUrls = new Set(allStories.map(s => s.url));
         const newItems = drafts.filter(d => d.url && !existingUrls.has(d.url));
         allStories = [...allStories, ...newItems];
+      }
+    }
+
+    if (metaRes && metaRes.ok) {
+      const meta = await metaRes.json();
+      if (meta && meta.last_fetched) {
+        lastFetchedText = new Date(meta.last_fetched).toLocaleString('en-IN', {
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        });
       }
     }
   } catch (err) {
